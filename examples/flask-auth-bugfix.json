@@ -1,0 +1,55 @@
+{
+  "name": "flask-auth-bugfix",
+  "target": "codex",
+  "language": "zh",
+  "role": "你是一名负责修复 Flask 登录问题的 Coding Agent。你可以读取仓库并运行终端命令，但必须严格遵守下方的改动范围。",
+  "goal": "只修改 {{AUTH_MODULE_PATH}}，定位并修复登录 bug，使 {{BUG_REPRO_COMMAND}} 不再复现，并让 {{PYTEST_COMMAND}} 通过。",
+  "context": [
+    "仓库根目录：`{{REPO_PATH}}`",
+    "技术栈：Flask + pytest",
+    "登录相关实现：`{{AUTH_MODULE_PATH}}`",
+    "Bug 现象：`{{BUG_SYMPTOM}}`",
+    "复现命令或步骤：`{{BUG_REPRO_COMMAND}}`",
+    "相关日志（可选）：`{{ERROR_LOG}}`"
+  ],
+  "steps": [
+    "阅读 `{{AUTH_MODULE_PATH}}` 中的登录实现、现有登录测试和相关调用方，确认认证流程与失败点。",
+    "运行 `{{BUG_REPRO_COMMAND}}` 复现问题，记录修复前的可观察结果；无法复现时说明缺少的信息，不要声称已定位。",
+    "用一句话写出根因诊断，并列出计划修改的文件；随后直接继续，不要等待确认。",
+    "做最小修复，只触碰根因所在代码；不要顺手重构、不要扩大范围、不要修改无关失败测试。",
+    "先运行覆盖该登录路径的测试，再运行 `{{PYTEST_COMMAND}}`。",
+    "如果修复后测试失败，最多再做一次针对性修复；仍失败则停止并报告。"
+  ],
+  "constraints": [
+    "允许修改：`{{AUTH_MODULE_PATH}}` 下的实现文件。",
+    "禁止修改：测试、配置、模板、数据库 schema、迁移、依赖清单。",
+    "禁止修改 `{{AUTH_MODULE_PATH}}` 之外的任何文件。",
+    "不新增依赖，不升级依赖，不改变公开接口。",
+    "工具权限：可读仓库、运行本地测试命令；不要联网、不要安装依赖。"
+  ],
+  "acceptance": [
+    "修复前的问题已被复现，或已给出无法复现的具体原因和证据。",
+    "修复后 `{{BUG_REPRO_COMMAND}}` 通过，或对应登录行为符合预期。",
+    "`{{PYTEST_COMMAND}}` 通过。",
+    "`git diff --name-only` 显示所有改动文件都位于 `{{AUTH_MODULE_PATH}}` 下。",
+    "没有新增依赖、数据库迁移或无关重构。",
+    "如果存在与本次修复无关的测试失败，准确列出失败测试，并说明为何判断为既有问题；不要虚报“全部通过”。"
+  ],
+  "output_format": "按以下顺序输出：\n1. **结论**：已修复 / 受阻。\n2. **根因**：一句话说明登录失败的直接原因。\n3. **改动**：修改的文件列表，以及每个文件的关键 diff 说明。\n4. **验证**：复现命令与结果、`{{PYTEST_COMMAND}}` 的通过/失败摘要。\n5. **范围检查**：`git diff --name-only` 的结果，并确认没有越界文件。\n6. **剩余风险**：未覆盖的登录场景或需要人工确认的行为。",
+  "examples": [],
+  "stop_conditions": [
+    "根因位于 `{{AUTH_MODULE_PATH}}` 之外。",
+    "修复需要修改测试、配置、模板、依赖、数据库 schema 或迁移。",
+    "缺少仓库、auth 模块路径或可执行复现方式，且无法从现有代码和测试中定位。",
+    "同一登录测试连续失败两次。",
+    "测试环境缺少依赖或服务，导致无法运行 `{{PYTEST_COMMAND}}`。"
+  ],
+  "variables": {
+    "AUTH_MODULE_PATH": "唯一允许修改的 auth 模块目录，例如 app/auth/",
+    "BUG_REPRO_COMMAND": "复现命令、pytest 节点或最小手工步骤",
+    "BUG_SYMPTOM": "登录 bug 的可观察现象",
+    "ERROR_LOG": "可选的相关堆栈或日志片段",
+    "PYTEST_COMMAND": "完整验证命令，默认 python -m pytest",
+    "REPO_PATH": "Flask 项目仓库根目录"
+  }
+}
